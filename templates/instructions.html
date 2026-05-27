@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>实验指导</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 50px auto; padding: 0 20px; line-height: 1.6; }
+        .countdown { font-size: 48px; font-weight: bold; color: #f44336; text-align: center; margin: 30px 0; }
+        button { padding: 12px 30px; font-size: 18px; cursor: pointer; background: #4CAF50; color: white; border: none; border-radius: 4px; display: none; margin: 0 auto; }
+        a { text-decoration: none; }
+    </style>
+</head>
+<body>
+    <h1>实验指导</h1>
+    <p>接下来您将看到多组街景图片，每组包含两张不同的街景。</p>
+    <p>请您根据自己的主观感受，对两张图片在以下9个维度进行比较：</p>
+    <ul>
+        <li>自然度、美观度、安全感、活力感、舒适度</li>
+        <li>整洁度、秩序感、趣味性、归属感</li>
+    </ul>
+    <p>请仔细观察每张图片，选择您认为在该维度上表现更好的一张。</p>
+    <p>没有正确或错误的答案，只需根据您的第一印象作答即可。</p>
+    
+    <div class="countdown" id="countdown">10</div>
+    <a href="/evaluate/{{session_id}}/1" id="startLink">
+        <button id="startBtn">开始评价</button>
+    </a>
+
+    <script>
+        let timeLeft = 10;
+        const countdownEl = document.getElementById('countdown');
+        const startBtn = document.getElementById('startBtn');
+        const startLink = document.getElementById('startLink');
+
+        const timer = setInterval(() => {
+            timeLeft--;
+            countdownEl.textContent = timeLeft;
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                countdownEl.style.display = 'none';
+                startBtn.style.display = 'block';
+            }
+        }, 1000);
+    </script>
+</body>
+</html>

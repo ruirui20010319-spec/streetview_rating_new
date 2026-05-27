@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>人口统计信息 - 基本信息调查</title>
+    <!-- 引入CSS变量，提升可维护性 -->
+    <style>
+        :root {
+            --primary-color: #007bff;
+            --primary-hover: #0056b3;
+            --danger-color: #dc3545;
+            --text-main: #212529;
+            --text-secondary: #495057;
+            --text-hint: #6c757d;
+            --bg-body: #f8f9fa;
+            --bg-card: #ffffff;
+            --border-color: #ced4da;
+            --shadow-sm: 0 2px 12px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 12px rgba(0,123,255,0.3);
+            --radius-sm: 4px;
+            --radius-md: 6px;
+            --radius-lg: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .page-title {
+            text-align: center;
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 30px;
+            color: #2c3e50;
+        }
+
+        .form-container {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 35px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 28px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 12px;
+            color: var(--text-secondary);
+        }
+
+        .form-select {
+            width: 100%;
+            height: 48px;
+            padding: 0 18px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-size: 16px;
+            background-color: var(--bg-card);
+            cursor: pointer;
+            transition: border-color 0.2s ease;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0,123,255,0.25);
+        }
+
+        /* 单选/复选组通用样式 */
+        .option-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            user-select: none;
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            transition: background-color 0.2s ease;
+        }
+
+        .option-label:hover {
+            background-color: rgba(0,123,255,0.05);
+        }
+
+        .option-label input[type="radio"],
+        .option-label input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        /* 提示文本 & 错误提示 */
+        .hint-text {
+            color: var(--text-hint);
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .error-hint {
+            color: var(--danger-color);
+            font-size: 14px;
+            margin-top: 8px;
+            display: none; /* 默认隐藏 */
+        }
+
+        /* 提交按钮 */
+        .submit-btn {
+            display: block;
+            width: 100%;
+            height: 54px;
+            line-height: 54px;
+            text-align: center;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 18px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .submit-btn:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .submit-btn:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* 响应式适配（更精细） */
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+            
+            .form-container {
+                padding: 25px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .page-title {
+                font-size: 24px;
+                margin-bottom: 20px;
+            }
+            
+            .option-group {
+                flex-direction: column;
+                gap: 12px;
+            }
+            
+            .form-group {
+                margin-bottom: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1 class="page-title">基本信息调查</h1>
+    
+    <div class="form-container">
+        <form id="demographics-form" method="POST" action="/submit-demographics">
+            <!-- 必须包含：CSRF令牌（服务器生成，防攻击用） -->
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <!-- 必须包含：会话ID（后端需要） -->
+            <input type="hidden" name="session_id" value="{{ session_id }}">
+            
+            <!-- 1. 年龄 -->
+            <div class="form-group">
+                <label class="form-label">1. 您的年龄：</label>
+                <select class="form-select" name="age" required>
+                    <option value="">请选择年龄段</option>
+                    <option value="18-24">18-24岁</option>
+                    <option value="25-34">25-34岁</option>
+                    <option value="35-44">35-44岁</option>
+                    <option value="45-54">45-54岁</option>
+                    <option value="55+">55岁及以上</option>
+                </select>
+            </div>
+            
+            <!-- 2. 性别 -->
+            <div class="form-group">
+                <label class="form-label">2. 您的性别：</label>
+                <div class="option-group">
+                    <label class="option-label">
+                        <input type="radio" name="gender" value="male" required> 男
+                    </label>
+                    <label class="option-label">
+                        <input type="radio" name="gender" value="female" required> 女
+                    </label>
+                    <label class="option-label">
+                        <input type="radio" name="gender" value="other" required> 其他
+                    </label>
+                </div>
+            </div>
+            
+            <!-- 3. 常住地 -->
+            <div class="form-group">
+                <label class="form-label">3. 您的常住地：</label>
+                <select class="form-select" name="residence" required>
+                    <option value="">请选择城市</option>
+                    <option value="chengdu">成都</option>
+                    <option value="chongqing">重庆</option>
+                    <option value="other">其他城市</option>
+                </select>
+            </div>
+            
+            <!-- 4. 最高学历 -->
+            <div class="form-group">
+                <label class="form-label">4. 您的最高学历：</label>
+                <select class="form-select" name="education" required>
+                    <option value="">请选择学历</option>
+                    <option value="high_school">高中及以下</option>
+                    <option value="college">大专</option>
+                    <option value="bachelor">本科</option>
+                    <option value="master">硕士</option>
+                    <option value="doctor">博士及以上</option>
+                </select>
+            </div>
+            
+            <!-- 5. 职业 -->
+            <div class="form-group">
+                <label class="form-label">5. 您的职业：</label>
+                <select class="form-select" name="occupation" required>
+                    <option value="">请选择职业</option>
+                    <option value="student">学生</option>
+                    <option value="company">企业员工</option>
+                    <option value="government">政府/事业单位</option>
+                    <option value="freelance">自由职业者</option>
+                    <option value="retired">退休人员</option>
+                    <option value="other">其他</option>
+                </select>
+            </div>
+            
+            <!-- 6. 出行方式（多选限制） -->
+            <div class="form-group">
+                <label class="form-label">6. 您日常最常用的出行方式（最多选3种）：</label>
+                <div class="option-group">
+                    <label class="option-label">
+                        <input type="checkbox" name="transportation" value="walk"> 步行
+                    </label>
+                    <label class="option-label">
+                        <input type="checkbox" name="transportation" value="bike"> 自行车/电动车
+                    </label>
+                    <label class="option-label">
+                        <input type="checkbox" name="transportation" value="bus"> 公交车
+                    </label>
+                    <label class="option-label">
+                        <input type="checkbox" name="transportation" value="subway"> 地铁
+                    </label>
+                    <label class="option-label">
+                        <input type="checkbox" name="transportation" value="car"> 私家车
+                    </label>
+                    <label class="option-label">
+                        <input type="checkbox" name="transportation" value="taxi"> 出租车/网约车
+                    </label>
+                    <label class="option-label">
+                        <input type="checkbox" name="transportation" value="other"> 其他
+                    </label>
+                </div>
+                <div class="hint-text" id="transportation-hint">已选择 0/3 种</div>
+                <div class="error-hint" id="transportation-error">请至少选择1种出行方式</div>
+            </div>
+            
+            <button type="submit" class="submit-btn">开始评价</button>
+        </form>
+    </div>
+
+    <script>
+        // 核心元素获取
+        const form = document.getElementById('demographics-form');
+        const transportCheckboxes = document.querySelectorAll('input[name="transportation"]');
+        const transportHint = document.getElementById('transportation-hint');
+        const transportError = document.getElementById('transportation-error');
+        const submitBtn = form.querySelector('.submit-btn');
+
+        // 1. 出行方式多选限制（最多3种）
+        function updateTransportSelection() {
+            const checkedCount = document.querySelectorAll('input[name="transportation"]:checked').length;
+            
+            // 更新提示文本
+            transportHint.textContent = `已选择 ${checkedCount}/3 种`;
+            
+            // 禁用/启用未选中的复选框
+            transportCheckboxes.forEach(cb => {
+                if (!cb.checked && checkedCount >= 3) {
+                    cb.disabled = true;
+                    cb.parentElement.style.opacity = '0.6';
+                    cb.parentElement.style.cursor = 'not-allowed';
+                } else {
+                    cb.disabled = false;
+                    cb.parentElement.style.opacity = '1';
+                    cb.parentElement.style.cursor = 'pointer';
+                }
+            });
+
+            // 隐藏错误提示（如果已选择）
+            if (checkedCount > 0) {
+                transportError.style.display = 'none';
+            }
+        }
+
+        // 绑定复选框变更事件
+        transportCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', updateTransportSelection);
+        });
+
+        // 2. 表单提交验证（替代alert，更友好的内联提示）
+        form.addEventListener('submit', function(e) {
+            const checkedCount = document.querySelectorAll('input[name="transportation"]:checked').length;
+            
+            // 出行方式未选择时阻止提交并显示错误
+            if (checkedCount === 0) {
+                e.preventDefault();
+                transportError.style.display = 'block';
+                // 滚动到错误位置
+                transportError.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                return;
+            }
+
+            // 提交前禁用按钮，防止重复提交
+            submitBtn.disabled = true;
+            submitBtn.textContent = '提交中...';
+        });
+
+        // 3. 实时监听表单必填项，优化体验（可选）
+        form.querySelectorAll('[required]').forEach(field => {
+            field.addEventListener('change', function() {
+                // 若有未填的必填项，可在这里做额外提示（按需扩展）
+            });
+        });
+    </script>
+</body>
+</html>

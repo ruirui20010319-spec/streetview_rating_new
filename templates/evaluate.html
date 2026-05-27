@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>成渝地区城市街道多维度感知评价</title>
+    <style>
+        /* 全局重置与基础样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f8f9fa;
+            color: #212529;
+            line-height: 1.6;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* 标题样式 */
+        .page-title {
+            text-align: center;
+            font-size: 26px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+
+        /* 说明文字 */
+        .instruction {
+            background-color: #e9f5ff;
+            border-left: 4px solid #007bff;
+            padding: 15px 20px;
+            margin-bottom: 30px;
+            border-radius: 0 4px 4px 0;
+            font-size: 16px;
+        }
+
+        /* 页码信息 */
+        .page-info {
+            text-align: center;
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 25px;
+            color: #495057;
+        }
+
+        /* 图片容器 - 响应式布局 */
+        .image-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .image-card {
+            background: white;
+            border-radius: 8px;
+            padding: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+
+        .streetview-image {
+            width: 100%;
+            height: auto;
+            border-radius: 4px;
+            object-fit: contain;
+        }
+
+        .image-label {
+            margin-top: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        /* 评价表单样式 */
+        .evaluation-form {
+            background: white;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            margin-bottom: 30px;
+        }
+
+        .question-list {
+            list-style: none;
+        }
+
+        .question-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .question-item:last-child {
+            border-bottom: none;
+        }
+
+        .question-text {
+            font-size: 16px;
+            font-weight: 500;
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .options-group {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            font-size: 15px;
+            user-select: none;
+        }
+
+        .option-label input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        /* 提交按钮 */
+        .submit-btn {
+            display: block;
+            width: 100%;
+            max-width: 220px;
+            height: 52px;
+            line-height: 52px;
+            text-align: center;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 18px;
+            font-weight: 500;
+            cursor: pointer;
+            margin: 0 auto;
+            transition: all 0.2s ease;
+        }
+
+        .submit-btn:hover {
+            background-color: #0056b3;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0,123,255,0.3);
+        }
+
+        .submit-btn:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* 手机端完美适配 */
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+
+            .page-title {
+                font-size: 22px;
+            }
+
+            .instruction {
+                padding: 12px 15px;
+                font-size: 15px;
+            }
+
+            .image-container {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .image-card {
+                padding: 10px;
+            }
+
+            .evaluation-form {
+                padding: 20px 15px;
+            }
+
+            .question-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .options-group {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .submit-btn {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1 class="page-title">成渝地区城市街道多维度感知评价</h1>
+    
+    <div class="instruction">
+        请根据两张街景图片的第一视觉印象，判断哪张图在各项感知上更明显。每题请选择"A"、"B"或"两者差不多"。
+    </div>
+    
+    <div class="page-info">
+        第 {{ page_num }} 组 / 共 20 组
+    </div>
+    
+<!-- 图片A（已改为OSS链接） -->
+{% if image1 %}
+<div class="image-card">
+    <img src="{{ img1_url }}" 
+         class="streetview-image" 
+         alt="图片A">
+    <div class="image-label">图片 A</div>
+</div>
+{% else %}
+<div class="image-card">
+    <p style="color: red;">图片A加载失败</p>
+    <div class="image-label">图片 A</div>
+</div>
+{% endif %}
+
+<!-- 图片B（已改为OSS链接） -->
+{% if image2 %}
+<div class="image-card">
+    <img src="{{ img2_url }}" 
+         class="streetview-image" 
+         alt="图片B">
+    <div class="image-label">图片 B</div>
+</div>
+{% else %}
+<div class="image-card">
+    <p style="color: red;">图片B加载失败</p>
+    <div class="image-label">图片 B</div>
+</div>
+{% endif %}
+
+    <!-- 评价表单 -->
+    <form id="evaluation-form" method="POST" action="/submit-evaluation">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="session_id" value="{{ session_id }}">
+        <input type="hidden" name="page_num" value="{{ page_num }}">
+        <input type="hidden" name="image_a_id" value="{{ image1.id }}">
+        <input type="hidden" name="image_b_id" value="{{ image2.id }}">
+        
+        <ul class="question-list">
+            <li class="question-item">
+                <div class="question-text">哪张图看起来更自然？</div>
+                <div class="options-group">
+                    <label class="option-label">
+                        <input type="radio" name="natural" value="A" required> A
+                    </label>
+                    <label class="option-label">
+                        <input type="radio" name="natural" value="B" required> B
+                    </label>
+                    <label class="option-label">
+                        <input type="radio" name="natural" value="draw" required> 两者差不多
+                    </label>
+                </div>
+            </li>
+            
+            <li class="question-item">
+                <div class="question-text">哪张图看起来更美丽？</div>
+                <div class="options-group">
+                    <label class="option-label">
+                        <input type="radio" name="beautiful" value="A" required> A
+                    </label>
+                    <label class="option-label">
+                        <input type="radio" name="beautiful" value="B" required> B
+                    </label>
+                    <label class="option-label">
+                        <input type="radio" name="beautiful" value="draw" required> 两者差不多
+                    </label>
+                </div>
+            </li>
+            
+            <li class="question-item">
+                <div class="question-text">哪张图看起来更安全？</div>
+                <div class="options-group">
+                    <label class="option-label">
+                        <input type="radio" name="safe" value="A" required> A
+                    </label>
+                    <label class="option-label">
+                        <input type="radio" name="safe" value="B" required> B
+                    </label>
+                    <label class="option-label">
+                        <input type="radio" name="safe" value="draw" required> 两者差不多
+                    </label>
+                </div>
+            </li>
+            
+            <li class="question-item">
+                <div class="question-text">哪张图看起来更无序？</div>
+                <div class="options-group">
+                    <label class="option-label">
+                        <input type="radio" name="disordered" value="A" required> A
+                    </label>
+                    <label class="option-label">
+                        <input type="radio" name="disordered" value="B" required> B
+                    </label>
+                    <label class="option-label">
+                        <input type="radio" name="disordered" value="draw" required> 两者差不多
+                    </label>
+                </div>
+            </li>
+            
+            <li class="question-item">
+                <div class="question-text">哪张图看起来更生动？</div>
+                <div class="options-group">
+                    <label class="option-label">
+                        <input type="radio" name="lively" value="A" required> A
+                    </label>
+                    <label class="option-label">
+                        <input type="radio" name="lively" value="B" required> B
+                    </label>
+                    <label class="option-label">
+                        <input type="radio" name="lively" value="draw" required> 两者差不多
+                    </label>
+                </div>
+            </li>
+            
+            <li class="question-item">
+                <div class="question-text">哪张图看起来更繁荣/界面品质更高？</div>
+                <div class="options-group">
+                    <label class="option-label">
+                        <input type="radio" name="prosperous" value="A" required> A
+                    </label>
+                    <label class="option-label">
+                        <input type="radio" name="prosperous" value="B" required> B
+                    </label>
+                    <label class="option-label">
+                        <input type="radio" name="prosperous" value="draw" required> 两者差不多
+                    </label>
+                </div>
+            </li>
+            
+            <li class="question-item">
+                <div class="question-text">哪张图看起来更放松？</div>
+                <div class="options-group">
+                    <label class="option-label">
+                        <input type="radio" name="relaxed" value="A" required> A
+                    </label>
+                    <label class="option-label">
+                        <input type="radio" name="relaxed" value="B" required> B
+                    </label>
+                    <label class="option-label">
+                        <input type="radio" name="relaxed" value="draw" required> 两者差不多
+                    </label>
+                </div>
+            </li>
+            
+            <li class="question-item">
+                <div class="question-text">哪张图看起来更压抑？</div>
+                <div class="options-group">
+                    <label class="option-label">
+                        <input type="radio" name="depressed" value="A" required> A
+                    </label>
+                    <label class="option-label">
+                        <input type="radio" name="depressed" value="B" required> B
+                    </label>
+                    <label class="option-label">
+                        <input type="radio" name="depressed" value="draw" required> 两者差不多
+                    </label>
+                </div>
+            </li>
+            
+            <li class="question-item">
+                <div class="question-text">哪张图整体街道感知更好？</div>
+                <div class="options-group">
+                    <label class="option-label">
+                        <input type="radio" name="overall" value="A" required> A
+                    </label>
+                    <label class="option-label">
+                        <input type="radio" name="overall" value="B" required> B
+                    </label>
+                    <label class="option-label">
+                        <input type="radio" name="overall" value="draw" required> 两者差不多
+                    </label>
+                </div>
+            </li>
+        </ul>
+
+        <button type="submit" class="submit-btn" id="submit-btn">提交并继续</button>
+    </form>
+
+    <script>
+        // 表单验证：确保所有问题都已回答
+        document.getElementById('evaluation-form').addEventListener('submit', function(e) {
+            const dimensions = [
+                'natural', 'beautiful', 'safe', 'disordered', 
+                'lively', 'prosperous', 'relaxed', 'depressed', 'overall'
+            ];
+            
+            let allAnswered = true;
+            dimensions.forEach(dim => {
+                if (!document.querySelector(`input[name="${dim}"]:checked`)) {
+                    allAnswered = false;
+                }
+            });
+            
+            if (!allAnswered) {
+                e.preventDefault();
+                alert('请回答所有问题后再提交！');
+            }
+        });
+
+        // 预加载下一组图片（提升切换速度）
+        window.addEventListener('load', function() {
+            fetch(`/next-images?session_id={{ session_id }}&page_num={{ page_num }}`)
+                .then(response => response.json())
+                .then(data => {
+                    // 预加载图片
+                    if (data.image1 && data.image2) {
+                        const preloadImage1 = new Image();
+                        preloadImage1.src = `/static/images/${data.image1}`;
+                        
+                        const preloadImage2 = new Image();
+                        preloadImage2.src = `/static/images/${data.image2}`;
+                    }
+                })
+                .catch(err => console.log('预加载失败:', err));
+        });
+    </script>
+</body>
+</html>
